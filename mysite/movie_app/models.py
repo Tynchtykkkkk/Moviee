@@ -27,7 +27,7 @@ class Category(models.Model):
 
 class Genre(models.Model):
     genre_name = models.CharField(max_length=30)
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='genres')
 
     def __str__(self):
         return f'{self.genre_name}, {self.category}'
@@ -80,9 +80,75 @@ class Movie(models.Model):
         return self.movie_name
 
 class MovieVideo(models.Model):
-    video_name = models.CharField()
-    video = models.FileField(upload_to='movie_videos')
+    video_name = models.CharField(max_length=30, verbose_name='озвучка')
+    video = models.FileField(upload_to='movie_videos' )
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
 
     def __str__(self):
         return f'{self.movie}, {self.video_name}'
+
+class MovieFrame(models.Model):
+    image = models.ImageField(upload_to='movie_images')
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f'{self.movie}, {self.image}'
+
+class Rating(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+    stars = models.PositiveIntegerField(choices=[(i, str(i))for i in range(0, 11)])
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user}, {self.movie}, {self.stars}'
+
+class Review(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True)
+    comment = models.TextField()
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user}, {self.comment}'
+
+class Favorite(models.Model):
+    user = models.OneToOneField(UserProfile, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f'{self.user}'
+
+class FavoriteItem(models.Model):
+    favorite = models.ForeignKey(Favorite, on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f'{self.movie}'
+
+class History(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user}, {self.movie}, {self.created_date}'
+
+class ActorImage(models.Model):
+    actor = models.ForeignKey(Actor, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='actor_images')
+
+    def str(self):
+        return f'{self.actor}, {self.image}'
+
+
+class ReviewLike(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    review = models.ForeignKey(Review, on_delete=models.CASCADE)
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'review')
+
+    def str(self):
+        return f'{self.user}, {self.review}'
