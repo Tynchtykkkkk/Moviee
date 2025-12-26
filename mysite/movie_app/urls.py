@@ -1,28 +1,25 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (
-    UserProfileViewSet, CategoryListAPIView, CategoryDetailAPIView, GenreListAPIView,
-    GenreDetailAPIView,CountryViewSet, DirectorViewSet, ActorViewSet,
-    MovieListAPIView, MovieDetailAPIView, MovieVideoViewSet, MovieFrameViewSet,
+    UserProfileListAPIView, UserProfileDetailAPIView, CategoryListAPIView, CategoryDetailAPIView,
+    GenreListAPIView, GenreDetailAPIView,
+    CountryListAPIView, CountryDetailAPIView,
+    DirectorListAPIView, DirectorDetailAPIView,
+    ActorListAPIView, ActorDetailAPIView,
+    MovieListAPIView, MovieDetailAPIView,
     ReviewViewSet, HistoryViewSet, RatingViewSet,
     FavoriteViewSet, FavoriteItemViewSet, ActorImageViewSet,
-    ReviewLikeViewSet
+    ReviewLikeViewSet,
 )
 
 router = DefaultRouter()
-router.register(r'users', UserProfileViewSet)
-router.register(r'countries', CountryViewSet)
-router.register(r'directors', DirectorViewSet)
-router.register(r'actors', ActorViewSet)
-router.register(r'actor_images', ActorImageViewSet)
-router.register(r'movie_videos', MovieVideoViewSet)
-router.register(r'movie_frames', MovieFrameViewSet)
-router.register(r'reviews', ReviewViewSet)
-router.register(r'review_likes', ReviewLikeViewSet)
-router.register(r'history', HistoryViewSet)
+router.register(r'actor_image', ActorImageViewSet)
 router.register(r'ratings', RatingViewSet)
+router.register(r'review', ReviewViewSet)
+router.register(r'review_like', ReviewLikeViewSet)
 router.register(r'favorites', FavoriteViewSet)
-router.register(r'favorite_items', FavoriteItemViewSet)
+router.register(r'favorite-items', FavoriteItemViewSet)
+router.register(r'history', HistoryViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -30,7 +27,15 @@ urlpatterns = [
     path('category/<int:pk>/', CategoryDetailAPIView.as_view(), name='category_detail'),
     path('genre/', GenreListAPIView.as_view(), name='genre_list'),
     path('genre/<int:pk>/', GenreDetailAPIView.as_view(), name='genre_detail'),
+    path('country/', CountryListAPIView.as_view(), name='country_list'),
+    path('country/<int:pk>/', CountryDetailAPIView.as_view(), name='country_detail'),
     path('movie/', MovieListAPIView.as_view(), name='movie_list'),
     path('movie/<int:pk>/', MovieDetailAPIView.as_view(), name='movie_detail'),
-    path('accounts/', include('allauth.urls')),
+    path('director/', DirectorListAPIView.as_view(), name='director_list'),
+    path('director/<int:pk>/', DirectorDetailAPIView.as_view(), name='director_detail'),
+    path('actor/', ActorListAPIView.as_view(), name='actor_list'),
+    path('actor/<int:pk>/', ActorDetailAPIView.as_view(), name='actor_detail'),
+    path('user/', UserProfileListAPIView.as_view(), name='user_list'),
+    path('user/<int:pk>/', UserProfileDetailAPIView.as_view(), name='user_detail'),
+
 ]

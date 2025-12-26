@@ -1,27 +1,48 @@
 from rest_framework import viewsets, generics
+from django_filters.rest_framework import DjangoFilterBackend
+from .filters import CountryFilter, GenreFilter, MovieFilter, ActorFilter
+from rest_framework.filters import SearchFilter, OrderingFilter
+from .pagination import MoviePagination, CategoryPagination, GenrePagination
+# country, genre, movie_status, actor
+
 from .models import (
     UserProfile, Category, Genre, Country, Director, Actor,
-    Movie, MovieVideo, MovieFrame, Review, History, Rating,
+    Movie, Review, History, Rating,
     Favorite, FavoriteItem, ActorImage, ReviewLike
 )
 from .serializers import (
-    UserProfileSerializer, CategoryListSerializer, CategoryDetailSerializer, GenreListSerializer, GenreDetailSerializer,
-    CountrySerializer, DirectorSerializer, ActorSerializer,
-    MovieListSerializer, MovieDetailSerializer, MovieVideoSerializer, MovieFrameSerializer,
-    ReviewSerializer, HistorySerializer, RatingSerializer,
+    UserProfileListSerializer, UserProfileDetailSerializer,
+    CategoryListSerializer, CategoryDetailSerializer,
+    GenreListSerializer, GenreDetailSerializer,
+    CountryListSerializer, CountryDetailSerializer,
+    DirectorListSerializer, DirectorDetailSerializer,
+    ActorSerializer, ActorListSerializer, ActorDetailSerializer,
+    MovieListSerializer, MovieDetailSerializer,
+    ReviewSerializer, HistorySerializer, RatingSerializer, RatingCreateSerializer,
     FavoriteSerializer, FavoriteItemSerializer, ActorImageSerializer,
     ReviewLikeSerializer
 )
 
 
-class UserProfileViewSet(viewsets.ModelViewSet):
+class UserProfileListAPIView(generics.ListAPIView):
     queryset = UserProfile.objects.all()
-    serializer_class = UserProfileSerializer
+    serializer_class = UserProfileListSerializer
 
+    def get_queryset(self):
+        return UserProfile.objects.filter(id=self.request.user.id)
+
+
+class UserProfileDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = UserProfile.objects.all()
+    serializer_class = UserProfileDetailSerializer
+
+    def get_queryset(self):
+        return UserProfile.objects.filter(id=self.request.user.id)
 
 class CategoryListAPIView(generics.ListAPIView):
     queryset = Category.objects.all()
     serializer_class = CategoryListSerializer
+    pagination_class = CategoryPagination
 
 
 class CategoryDetailAPIView(generics.RetrieveAPIView):
@@ -32,46 +53,63 @@ class CategoryDetailAPIView(generics.RetrieveAPIView):
 class GenreListAPIView(generics.ListAPIView):
     queryset = Genre.objects.all()
     serializer_class = GenreListSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = GenreFilter
+    pagination_class = GenrePagination
 
 
 class GenreDetailAPIView(generics.RetrieveAPIView):
     queryset = Genre.objects.all()
     serializer_class = GenreDetailSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = GenreFilter
 
 
-class CountryViewSet(viewsets.ModelViewSet):
+class CountryListAPIView(generics.ListAPIView):
     queryset = Country.objects.all()
-    serializer_class = CountrySerializer
+    serializer_class = CountryListSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = CountryFilter
 
 
-class DirectorViewSet(viewsets.ModelViewSet):
+class CountryDetailAPIView(generics.RetrieveAPIView):
+    queryset = Country.objects.all()
+    serializer_class = CountryDetailSerializer
+
+
+class DirectorListAPIView(generics.ListAPIView):
     queryset = Director.objects.all()
-    serializer_class = DirectorSerializer
+    serializer_class = DirectorListSerializer
 
 
-class ActorViewSet(viewsets.ModelViewSet):
+class DirectorDetailAPIView(generics.RetrieveAPIView):
+    queryset = Director.objects.all()
+    serializer_class = DirectorDetailSerializer
+
+
+class ActorListAPIView(generics.ListAPIView):
     queryset = Actor.objects.all()
-    serializer_class = ActorSerializer
+    serializer_class = ActorListSerializer
+
+
+class ActorDetailAPIView(generics.RetrieveAPIView):
+    queryset = Actor.objects.all()
+    serializer_class = ActorDetailSerializer
 
 
 class MovieListAPIView(generics.ListAPIView):
     queryset = Movie.objects.all()
     serializer_class = MovieListSerializer
-
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['country', 'genre', 'status', 'actor']
+    search_fields = ['movie_name']
+    ordering_fields = ['year']
+    pagination_class = MoviePagination
 
 class MovieDetailAPIView(generics.RetrieveAPIView):
     queryset = Movie.objects.all()
     serializer_class = MovieDetailSerializer
 
-
-class MovieVideoViewSet(viewsets.ModelViewSet):
-    queryset = MovieVideo.objects.all()
-    serializer_class = MovieVideoSerializer
-
-
-class MovieFrameViewSet(viewsets.ModelViewSet):
-    queryset = MovieFrame.objects.all()
-    serializer_class = MovieFrameSerializer
 
 
 class ReviewViewSet(viewsets.ModelViewSet):
@@ -83,10 +121,17 @@ class HistoryViewSet(viewsets.ModelViewSet):
     queryset = History.objects.all()
     serializer_class = HistorySerializer
 
-
 class RatingViewSet(viewsets.ModelViewSet):
     queryset = Rating.objects.all()
     serializer_class = RatingSerializer
+
+    def get_serializer_class(self):
+        if self.action in ['create', 'update', 'partial_update']:
+            return RatingCreateSerializer
+        return RatingSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 
 
 class FavoriteViewSet(viewsets.ModelViewSet):
