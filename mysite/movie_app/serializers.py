@@ -5,6 +5,43 @@ from .models import (
     Favorite, FavoriteItem, ActorImage, ReviewLike
 )
 
+from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth import authenticate
+
+
+class UserRegisterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ('username', 'email', 'password',
+                  'age', 'phone_number', 'date_registered')
+        extra_kwargs = {'password': {'write_only': True}}
+
+    def create(self, validated_data):
+        user = UserProfile.objects.create_user(**validated_data)
+        return user
+
+
+class UserLoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        user = authenticate(**data)
+        if user and user.is_active:
+            return user
+        raise serializers.ValidationError("Неверные учетные данные")
+
+    def to_representation(self, instance):
+        refresh = RefreshToken.for_user(instance)
+        return {
+            'user': {
+                'username': instance.username,
+                'email': instance.email,
+            },
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+        }
+
 
 class UserProfileListSerializer(serializers.ModelSerializer):
     class Meta:
@@ -107,11 +144,11 @@ class MovieVideoSerializer(serializers.ModelSerializer):
         fields = ['video_name', 'video']
 
 
+
 class MovieFrameSerializer(serializers.ModelSerializer):
     class Meta:
         model = MovieFrame
         fields = ['image']
-
 
 class RatingSerializer(serializers.ModelSerializer):
     created_date = serializers.DateTimeField(format('%d-%m-%Y %H:%M'))
@@ -125,8 +162,7 @@ class RatingSerializer(serializers.ModelSerializer):
 class RatingCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Rating
-        fields = ['movie', 'stars']
-
+        fields = '__all__'
 
 class ReviewSerializer(serializers.ModelSerializer):
     created_date = serializers.DateTimeField(format('%d-%m-%Y %H:%M'))
@@ -135,6 +171,11 @@ class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
         fields = ['user', 'comment', 'created_date', 'parent']
+
+class ReviewCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = '__all__'
 
 
 class MovieListSerializer(serializers.ModelSerializer):
@@ -145,6 +186,7 @@ class MovieListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Movie
         fields = ['id', 'movie_poster', 'movie_name', 'year', 'country', 'genre']
+
 
 class MovieDetailSerializer(serializers.ModelSerializer):
     year = serializers.DateField(format='%d-%m-%Y')

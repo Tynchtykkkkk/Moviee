@@ -121,6 +121,8 @@ class Rating(models.Model):
     stars = models.PositiveIntegerField(choices=[(i, str(i))for i in range(1, 11)])
     created_date = models.DateTimeField(auto_now_add=True)
 
+
+
     def __str__(self):
         return f'{self.user}, {self.movie}, {self.stars}'
 

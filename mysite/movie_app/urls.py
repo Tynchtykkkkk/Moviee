@@ -7,15 +7,13 @@ from .views import (
     DirectorListAPIView, DirectorDetailAPIView,
     ActorListAPIView, ActorDetailAPIView,
     MovieListAPIView, MovieDetailAPIView,
-    ReviewViewSet, HistoryViewSet, RatingViewSet,
+    ReviewCreateAPIView, HistoryViewSet, RatingCreateAPIView,
     FavoriteViewSet, FavoriteItemViewSet, ActorImageViewSet,
-    ReviewLikeViewSet,
+    ReviewLikeViewSet, RegisterView, LoginView, LogoutView
 )
 
 router = DefaultRouter()
 router.register(r'actor_image', ActorImageViewSet)
-router.register(r'ratings', RatingViewSet)
-router.register(r'review', ReviewViewSet)
 router.register(r'review_like', ReviewLikeViewSet)
 router.register(r'favorites', FavoriteViewSet)
 router.register(r'favorite-items', FavoriteItemViewSet)
@@ -37,5 +35,9 @@ urlpatterns = [
     path('actor/<int:pk>/', ActorDetailAPIView.as_view(), name='actor_detail'),
     path('user/', UserProfileListAPIView.as_view(), name='user_list'),
     path('user/<int:pk>/', UserProfileDetailAPIView.as_view(), name='user_detail'),
-
+    path('ratings/', RatingCreateAPIView.as_view(), name='rating_create'),
+    path('reviews', ReviewCreateAPIView.as_view(), name='review_create'),
+    path('register/', RegisterView.as_view(), name='register'),
+    path('login/', LoginView.as_view(), name='login'),
+    path('logout/', LogoutView.as_view(), name='logout'),
 ]
